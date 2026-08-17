@@ -4,9 +4,17 @@
 
 1. Clone this repo!
 2. Install dependencies: `npm install`
-3. Run the development server: `npm run dev`
+3. Copy the environment template: `cp .env.local.example .env.local`
+4. Set `LCC_ENDPOINT_URL` to a running LangChain Chat backend. Set
+   `LCC_TOKEN` only when that backend requires an `X-Api-Key`.
+5. Run the development server: `npm run dev`
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+The frontend does not include a LangChain backend. The configured endpoint must
+accept JSON with `question` and `history` fields and return JSON containing a
+`success` field. Missing or invalid configuration is reported as a structured
+`ConfigurationError` instead of crashing with `fetch(undefined)`.
 
 You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
 

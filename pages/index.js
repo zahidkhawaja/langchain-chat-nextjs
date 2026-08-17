@@ -32,8 +32,8 @@ export default function Home() {
   }, []);
 
   // Handle errors
-  const handleError = () => {
-    setMessages((prevMessages) => [...prevMessages, { "message": "Oops! There seems to be an error. Please try again.", "type": "apiMessage" }]);
+  const handleError = (message = "Oops! There seems to be an error. Please try again.") => {
+    setMessages((prevMessages) => [...prevMessages, { "message": message, "type": "apiMessage" }]);
     setLoading(false);
     setUserInput("");
   }
@@ -50,25 +50,26 @@ export default function Home() {
     setMessages((prevMessages) => [...prevMessages, { "message": userInput, "type": "userMessage" }]);
 
     // Send user question and history to API
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-          "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ question: userInput, history: history }),
-    });
-
-    if (!response.ok) {
-      handleError();
+    let response;
+    try {
+      response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ question: userInput, history: history }),
+      });
+    } catch {
+      handleError("The chat service could not be reached. Please try again.");
       return;
-  }
+    }
 
     // Reset user input
     setUserInput("");
     const data = await response.json();
 
-    if (data.result.error === "Unauthorized") {
-      handleError();
+    if (!response.ok || data.result?.error) {
+      handleError(data.result?.message);
       return;
     }
 
